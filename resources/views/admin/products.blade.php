@@ -63,7 +63,14 @@
             </td>
             <td>
               <div class="fw-bold" style="color: var(--admin-text); font-size: 0.92rem;">{{ $boot->name }}</div>
-              <small class="text-muted" style="font-size: 0.74rem;">{{ $boot->series }}</small>
+              <div class="d-flex align-items-center gap-2 mt-1">
+                <small class="text-muted" style="font-size: 0.74rem;">{{ $boot->series }}</small>
+                @if(!empty($boot->custom_measurment) && is_array($boot->custom_measurment))
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-1" style="font-size: 0.65rem;" title="{{ count($boot->custom_measurment) }} Custom Measurement criteria">
+                    <i class="bi bi-rulers me-1"></i>{{ count($boot->custom_measurment) }} points
+                  </span>
+                @endif
+              </div>
             </td>
             <td>
               <span class="badge bg-secondary-subtle text-secondary px-2 py-1" style="font-size: 0.72rem;">

@@ -1,4 +1,4 @@
-﻿  <!-- WhatsApp Custom Boot Order Modal -->
+  <!-- WhatsApp Custom Boot Order Modal -->
   <div class="wa-order-overlay" id="waOrderOverlay" style="display:none;">
     <div class="wa-order-modal" id="waOrderModal">
       <button type="button" class="wa-modal-close" id="waModalClose" aria-label="Close">&times;</button>
@@ -112,7 +112,7 @@
         </div>
 
         <!-- Measurement Guide Images -->
-        <div class="wa-guide-row">
+        <div class="wa-guide-row" id="waGuideRow">
           <div class="wa-guide-thumb" onclick="openLightbox('{{ asset('images/foot_size_guide.png') }}', 'Foot Size Guide')" title="Click to enlarge">
             <img src="{{ asset('images/foot_size_guide.png') }}" alt="Foot Size Guide" loading="lazy" />
             <span>Foot Size Guide ðŸ”</span>
@@ -123,9 +123,9 @@
           </div>
         </div>
 
-        <p class="wa-measure-note">8 leg measurement points (optional â€” you can also discuss on WhatsApp)</p>
+        <p class="wa-measure-note" id="waMeasureNote">8 leg measurement points (optional — you can also discuss on WhatsApp)</p>
 
-        <div class="wa-measure-grid">
+        <div class="wa-measure-grid" id="waMeasureGrid">
           <div class="wa-m-item">
             <label for="waLegFloorToKnee"><span class="wa-num">1</span> Floor to mid-knee</label>
             <div class="wa-cm-input"><input type="number" step="0.5" id="waLegFloorToKnee" placeholder="cm" /><span>CM</span></div>
@@ -463,10 +463,110 @@
         lbImg.src = '';
       };
 
+      const defaultBootMeasurements = [
+        { name: 'Floor to mid-knee', unit: 'cm' },
+        { name: 'Under Knee', unit: 'cm' },
+        { name: 'Full Calf', unit: 'cm' },
+        { name: 'Calf Height', unit: 'cm' },
+        { name: '10 inch from ground', unit: 'cm' },
+        { name: 'Ankle', unit: 'cm' },
+        { name: 'Heel Amount', unit: 'cm' },
+        { name: 'Instep', unit: 'cm' }
+      ];
+
+      function renderMeasurements(items) {
+        const grid = document.getElementById('waMeasureGrid');
+        const note = document.getElementById('waMeasureNote');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const list = Array.isArray(items) && items.length > 0 ? items : defaultBootMeasurements;
+
+        if (note) {
+          note.textContent = `${list.length} measurement points (optional — you can also discuss on WhatsApp)`;
+        }
+
+        list.forEach((item, index) => {
+          const name = typeof item === 'string' ? item : (item.name || `Point ${index + 1}`);
+          const unit = (typeof item === 'object' && item.unit) ? item.unit : 'cm';
+          const safeId = `waCustomM_${index}`;
+
+          const div = document.createElement('div');
+          div.className = 'wa-m-item';
+          div.innerHTML = `
+            <label for="${safeId}"><span class="wa-num">${index + 1}</span> ${name}</label>
+            <div class="wa-cm-input">
+              <input type="number" step="0.5" id="${safeId}" data-label="${name}" data-unit="${unit}" placeholder="${unit}" />
+              <span>${unit.toUpperCase()}</span>
+            </div>
+          `;
+          grid.appendChild(div);
+        });
+      }
+
+      const defaultGuideThumbs = [
+        { title: 'Foot Size Guide', image: 'images/foot_size_guide.png' },
+        { title: 'Leg Measurement Guide', image: 'images/leg_measure_guide.png' }
+      ];
+
+      function renderGuides(items) {
+        const guideRow = document.getElementById('waGuideRow');
+        if (!guideRow) return;
+        guideRow.innerHTML = '';
+
+        const list = Array.isArray(items) && items.length > 0 ? items : defaultGuideThumbs;
+        list.forEach(g => {
+          if (!g || !g.image) return;
+          const title = g.title || 'Measurement Guide';
+          const src = g.image.startsWith('http') || g.image.startsWith('/') ? g.image : ('{{ asset('') }}' + g.image);
+
+          const div = document.createElement('div');
+          div.className = 'wa-guide-thumb';
+          div.title = 'Click to enlarge';
+          div.onclick = function() { openLightbox(src, title); };
+          div.innerHTML = `
+            <img src="${src}" alt="${title}" loading="lazy" />
+            <span>${title} 🔍</span>
+          `;
+          guideRow.appendChild(div);
+        });
+      }
+
       // Open modal
-      window.openWaOrderModal = function(productName) {
+      window.openWaOrderModal = function(productName, customMeasurements, customGuide) {
         productNameInput.value = productName || 'Custom Cowboy Boots';
         if (bootModelInput) bootModelInput.value = productName || 'Classic Cowboy Boots';
+
+        let measurements = customMeasurements;
+        if (!measurements && window.PRODUCTS_CUSTOM_MEASUREMENTS && productName) {
+          measurements = window.PRODUCTS_CUSTOM_MEASUREMENTS[productName];
+        }
+
+        if (typeof measurements === 'string') {
+          try {
+            measurements = JSON.parse(measurements);
+          } catch(e) {
+            measurements = null;
+          }
+        }
+
+        renderMeasurements(measurements);
+
+        let guides = customGuide;
+        if (!guides && window.PRODUCTS_CUSTOM_GUIDES && productName) {
+          guides = window.PRODUCTS_CUSTOM_GUIDES[productName];
+        }
+
+        if (typeof guides === 'string') {
+          try {
+            guides = JSON.parse(guides);
+          } catch(e) {
+            guides = null;
+          }
+        }
+
+        renderGuides(guides);
+
         overlay.style.display = 'flex';
         document.body.style.overflow = 'hidden';
         setTimeout(function() { document.getElementById('waCustomerName').focus(); }, 200);
@@ -499,11 +599,11 @@
 
         let msg = `Hello Yanto Shoes Bali,\nI would like to place a Custom Boot Order:\n\n`;
         msg += `*CLIENT DETAILS:*\n`;
-        msg += `â€¢ Name: ${name}\nâ€¢ Gender: ${gender}\nâ€¢ Country: ${country}\nâ€¢ Phone/WA: ${phone}\n`;
-        if (address) msg += `â€¢ Address: ${address}\n`;
+        msg += `• Name: ${name}\n• Gender: ${gender}\n• Country: ${country}\n• Phone/WA: ${phone}\n`;
+        if (address) msg += `• Address: ${address}\n`;
 
-        msg += `\n *BOOT SPECIFICATIONS:*\n`;
-        msg += `â€¢ Model: ${model}\n`;
+        msg += `\n*BOOT SPECIFICATIONS:*\n`;
+        msg += `• Model: ${model}\n`;
 
         const specs = [
           ['waHighBoot', 'High Boot / Shaft Height'],
@@ -513,38 +613,36 @@
           ['waStitches', 'Stitches'],
           ['waAccessoriesColor', 'Accessories Color'],
         ];
-        specs.forEach(([id, label]) => { const val = v(id); if (val) msg += `â€¢ ${label}: ${val}\n`; });
+        specs.forEach(([id, label]) => { const val = v(id); if (val) msg += `• ${label}: ${val}\n`; });
 
         const zipper = document.querySelector('input[name="waZipper"]:checked')?.value || 'No';
-        msg += `â€¢ Zipper: ${zipper}\n`;
+        msg += `• Zipper: ${zipper}\n`;
 
-        const heels = v('waHeightHeels'); if (heels) msg += `â€¢ Height Heels: ${heels}\n`;
-        const sole = v('waColorSole'); if (sole) msg += `â€¢ Color Sole: ${sole}\n`;
+        const heels = v('waHeightHeels'); if (heels) msg += `• Height Heels: ${heels}\n`;
+        const sole = v('waColorSole'); if (sole) msg += `• Color Sole: ${sole}\n`;
 
         const footSize = v('waFootSize');
-        if (footSize) msg += `\n *FOOT SIZE:* ${footSize}\n`;
+        if (footSize) msg += `\n*FOOT SIZE:* ${footSize}\n`;
 
-        const mIds = [
-          ['waLegFloorToKnee', 'Floor to mid-knee'],
-          ['waLegUnderKnee', 'Under Knee'],
-          ['waLegFullCalf', 'Full Calf'],
-          ['waLegCalfHeight', 'Calf Height'],
-          ['waLegAroundTen', '10" from ground'],
-          ['waLegAroundAnkle', 'Ankle'],
-          ['waLegHeelAmount', 'Heel Amount'],
-          ['waLegInstep', 'Instep'],
-        ];
-        const mVals = mIds.map(([id, label], i) => {
-          const val = v(id); return val ? `${i+1}. ${label}: ${val} cm` : null;
-        }).filter(Boolean);
+        // Dynamic Custom Measurements
+        const mInputs = document.querySelectorAll('#waMeasureGrid .wa-m-item input');
+        const mVals = [];
+        mInputs.forEach((inp, i) => {
+          const val = inp.value.trim();
+          if (val) {
+            const label = inp.getAttribute('data-label') || `Point ${i + 1}`;
+            const unit = inp.getAttribute('data-unit') || 'cm';
+            mVals.push(`${i + 1}. ${label}: ${val} ${unit}`);
+          }
+        });
 
         if (mVals.length) {
-          msg += `\nðŸ“ *LEG MEASUREMENTS:*\n`;
+          msg += `\n📍 *CUSTOM MEASUREMENTS:*\n`;
           mVals.forEach(line => msg += `${line}\n`);
         }
 
         const notes = v('waNotes');
-        if (notes) msg += `\n *Notes:* ${notes}\n`;
+        if (notes) msg += `\n*Notes:* ${notes}\n`;
 
         return msg;
       }
@@ -567,22 +665,24 @@
         closeModal();
       });
 
-      // Attach click handlers to catalog cards
+      // Attach click handlers to catalog cards & product cards
       document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.catalog-card').forEach(function(card) {
-          const productName = card.getAttribute('data-name') || card.querySelector('.catalog-boot-name')?.textContent?.trim() || 'Product';
+        document.querySelectorAll('.catalog-card, .product-card').forEach(function(card) {
+          const productName = card.getAttribute('data-name') || card.querySelector('.catalog-boot-name, .product-name')?.textContent?.trim() || 'Product';
+          const customMeas = card.getAttribute('data-custom-measurement');
+          const customGuide = card.getAttribute('data-custom-guide');
           card.style.cursor = 'pointer';
           card.addEventListener('click', function(e) {
             if (e.target.closest('a')) e.preventDefault();
-            openWaOrderModal(productName);
+            openWaOrderModal(productName, customMeas, customGuide);
           });
 
-          const orderBtn = card.querySelector('.btn-card-order');
+          const orderBtn = card.querySelector('.btn-card-order, .product-cta');
           if (orderBtn) {
             orderBtn.removeAttribute('href');
             orderBtn.removeAttribute('target');
             orderBtn.style.cursor = 'pointer';
-            orderBtn.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); openWaOrderModal(productName); });
+            orderBtn.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); openWaOrderModal(productName, customMeas, customGuide); });
           }
 
           const inquireLink = card.querySelector('.catalog-inquire-link');
@@ -590,7 +690,7 @@
             inquireLink.removeAttribute('href');
             inquireLink.removeAttribute('target');
             inquireLink.style.cursor = 'pointer';
-            inquireLink.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); openWaOrderModal(productName); });
+            inquireLink.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); openWaOrderModal(productName, customMeas, customGuide); });
           }
         });
       });

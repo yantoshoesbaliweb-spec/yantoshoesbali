@@ -18,7 +18,22 @@ class Product extends Model
         'turnaround',
         'status',
         'sort_order',
+        'custom_measurment',
+        'custom_guide',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'custom_measurment' => 'array',
+            'custom_guide' => 'array',
+        ];
+    }
 
     /**
      * The "booted" method of the model.

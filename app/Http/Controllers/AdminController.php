@@ -89,12 +89,17 @@ class AdminController extends Controller
             'turnaround' => 'nullable|string|max:100',
             'image_files' => 'nullable|array|max:10',
             'image_files.*' => 'image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'custom_measurment' => 'nullable',
+            'custom_guide' => 'nullable',
+            'custom_guide_files' => 'nullable|array',
+            'custom_guide_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
         ]);
 
         $data = $request->only(['name', 'series', 'category_id', 'leather', 'turnaround']);
         $data['sort_order'] = Product::max('sort_order') + 1;
         $data['status'] = 'Active';
-
+        $data['custom_measurment'] = $this->parseCustomMeasurement($request);
+        $data['custom_guide'] = $this->parseCustomGuide($request);
 
         $product = Product::create($data);
 
@@ -137,6 +142,10 @@ class AdminController extends Controller
             'turnaround' => 'nullable|string|max:100',
             'image_files' => 'nullable|array|max:10',
             'image_files.*' => 'image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'custom_measurment' => 'nullable',
+            'custom_guide' => 'nullable',
+            'custom_guide_files' => 'nullable|array',
+            'custom_guide_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
         ]);
 
         $data = $request->only(['name', 'series', 'category_id', 'leather', 'turnaround']);
@@ -144,6 +153,8 @@ class AdminController extends Controller
         if (!$request->category_id) {
             $data['category_id'] = null;
         }
+        $data['custom_measurment'] = $this->parseCustomMeasurement($request);
+        $data['custom_guide'] = $this->parseCustomGuide($request, $product);
 
         $product->update($data);
 
@@ -212,6 +223,82 @@ class AdminController extends Controller
         $product->status = $product->status === 'Active' ? 'Inactive' : 'Active';
         $product->save();
         return redirect()->route('admin.products')->with('success', '"' . $product->name . '" is now ' . $product->status . '.');
+    }
+
+    /**
+     * Parse and sanitize custom measurement input from request.
+     */
+    private function parseCustomMeasurement(Request $request): ?array
+    {
+        $input = $request->input('custom_measurment');
+        if (is_string($input)) {
+            $decoded = json_decode($input, true);
+            $input = is_array($decoded) ? $decoded : null;
+        }
+
+        if (!is_array($input)) {
+            return null;
+        }
+
+        $items = [];
+        foreach ($input as $entry) {
+            if (is_string($entry) && trim($entry) !== '') {
+                $items[] = [
+                    'name' => trim($entry),
+                    'unit' => 'cm',
+                ];
+            } elseif (is_array($entry) && !empty(trim($entry['name'] ?? ''))) {
+                $items[] = [
+                    'name' => trim($entry['name']),
+                    'unit' => trim($entry['unit'] ?? 'cm') ?: 'cm',
+                ];
+            }
+        }
+
+        return !empty($items) ? array_values($items) : null;
+    }
+
+    /**
+     * Parse and process custom guide images and titles.
+     */
+    private function parseCustomGuide(Request $request, ?Product $existingProduct = null): ?array
+    {
+        $rawGuides = $request->input('custom_guide');
+        if (is_string($rawGuides)) {
+            $decoded = json_decode($rawGuides, true);
+            $rawGuides = is_array($decoded) ? $decoded : null;
+        }
+
+        if (!is_array($rawGuides) && !$request->hasFile('custom_guide_files')) {
+            return $existingProduct ? $existingProduct->custom_guide : null;
+        }
+
+        $guides = [];
+        $guideFiles = $request->file('custom_guide_files', []);
+
+        if (is_array($rawGuides)) {
+            foreach ($rawGuides as $idx => $guide) {
+                $title = trim($guide['title'] ?? '') ?: 'Measurement Guide';
+                $imagePath = $guide['image'] ?? null;
+
+                // Check if a new file was uploaded for this row
+                if (isset($guideFiles[$idx]) && $guideFiles[$idx]->isValid()) {
+                    $file = $guideFiles[$idx];
+                    $filename = 'guide_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $storedPath = $file->storeAs('guides', $filename, 'public');
+                    $imagePath = 'storage/' . $storedPath;
+                }
+
+                if (!empty($imagePath)) {
+                    $guides[] = [
+                        'title' => $title,
+                        'image' => $imagePath,
+                    ];
+                }
+            }
+        }
+
+        return !empty($guides) ? array_values($guides) : null;
     }
 
     /**

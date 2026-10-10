@@ -159,7 +159,25 @@ class ProductSeeder extends Seeder
             ],
         ];
 
+        $defaultBootMeasurements = [
+            ['name' => 'Floor to mid-knee', 'unit' => 'cm'],
+            ['name' => 'Under Knee', 'unit' => 'cm'],
+            ['name' => 'Full Calf', 'unit' => 'cm'],
+            ['name' => 'Calf Height', 'unit' => 'cm'],
+            ['name' => '10 inch from ground', 'unit' => 'cm'],
+            ['name' => 'Ankle', 'unit' => 'cm'],
+            ['name' => 'Heel Amount', 'unit' => 'cm'],
+            ['name' => 'Instep', 'unit' => 'cm'],
+        ];
+
+        $defaultCustomGuide = [
+            ['title' => 'Foot Size Guide', 'image' => 'images/foot_size_guide.png'],
+            ['title' => 'Leg Measurement Guide', 'image' => 'images/leg_measure_guide.png'],
+        ];
+
         foreach ($products as $product) {
+            $product['custom_measurment'] = $defaultBootMeasurements;
+            $product['custom_guide'] = $defaultCustomGuide;
             Product::updateOrCreate(
                 ['name' => $product['name']],
                 $product

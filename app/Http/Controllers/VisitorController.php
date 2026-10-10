@@ -78,10 +78,14 @@ class VisitorController extends Controller
             'foundingDate' => '1990',
         ]);
 
+        $products = \Illuminate\Support\Facades\Cache::rememberForever('products_active', function () {
+            return Product::with(['categoryRelation', 'images'])->active()->ordered()->get();
+        });
+
         return view('visitor.home', compact(
             'headerContent', 'storyContent', 'visionContent',
             'testimonies', 'contact', 'storesContent',
-            'shoeToes', 'leathers'
+            'shoeToes', 'leathers', 'products'
         ));
     }
 

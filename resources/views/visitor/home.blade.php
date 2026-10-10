@@ -225,6 +225,33 @@
       </div>
 
       <div class="products-grid">
+        @if(isset($products) && $products->count() > 0)
+          @foreach($products->take(4) as $idx => $prod)
+            @php
+              $badge = $prod->badge ?? ($idx === 0 ? 'Bestseller' : ($idx === 1 ? 'Popular' : ($idx === 2 ? 'New Edition' : 'Bold Edition')));
+              $badgeClass = $idx === 2 ? 'product-badge new' : 'product-badge';
+              $productImg = $prod->primary_image ?? $prod->image ?? 'images/product_tan.png';
+            @endphp
+            <div class="product-card" id="prod-{{ $prod->id }}"
+                 data-name="{{ $prod->name }}"
+                 data-custom-measurement="{{ json_encode($prod->custom_measurment) }}"
+                 data-custom-guide="{{ json_encode($prod->custom_guide) }}">
+              <div class="product-img-wrap">
+                <img src="{{ asset($productImg) }}" alt="{{ $prod->name }}" class="product-img" loading="lazy" />
+                <div class="product-overlay">
+                  <a href="javascript:void(0)" onclick="openWaOrderModal('{{ addslashes($prod->name) }}', {{ json_encode($prod->custom_measurment) }}, {{ json_encode($prod->custom_guide) }})" class="product-cta">Order via WhatsApp</a>
+                </div>
+                <span class="{{ $badgeClass }}">{{ $badge }}</span>
+              </div>
+              <div class="product-info">
+                <p class="product-category">{{ $prod->series ?? ($prod->categoryRelation->name ?? 'Custom Series') }}</p>
+                <h3 class="product-name">{{ $prod->name }}</h3>
+                <p class="product-detail">{{ $prod->leather ?? 'Genuine Cowhide' }} &#x2022; Turnaround: {{ $prod->turnaround ?? '7 Days' }}</p>
+                <p class="product-price">Made to Order / In-Store Stock</p>
+              </div>
+            </div>
+          @endforeach
+        @else
         <div class="product-card" id="prod-1">
           <div class="product-img-wrap">
             <img src="{{ asset('images/product_tan.png') }}" alt="Classic Tan Cowboy Boots" class="product-img" loading="lazy" />
@@ -288,6 +315,7 @@
             <p class="product-price">Made to Order / In-Store Stock</p>
           </div>
         </div>
+        @endif
       </div>
 
       <!-- View All Catalog CTA Button -->
@@ -613,6 +641,23 @@
       </div>
     </div>
   </footer>
+
+<script>
+  window.PRODUCTS_CUSTOM_MEASUREMENTS = {
+    @if(isset($products))
+      @foreach($products as $p)
+        {!! json_encode($p->name) !!}: {!! json_encode($p->custom_measurment) !!},
+      @endforeach
+    @endif
+  };
+  window.PRODUCTS_CUSTOM_GUIDES = {
+    @if(isset($products))
+      @foreach($products as $p)
+        {!! json_encode($p->name) !!}: {!! json_encode($p->custom_guide) !!},
+      @endforeach
+    @endif
+  };
+</script>
 
 @include('visitor.partials.wa-modal')
 

@@ -1,4 +1,4 @@
-﻿@extends('layouts.visitor')
+@extends('layouts.visitor')
 
 @section('title', 'Boot Catalog - Yanto Shoes Bali | Handcrafted Genuine Leather Boots')
 @section('meta_description', 'Browse our complete catalog of handcrafted genuine leather cowboy boots, ankle boots, and bespoke footwear made in Bali. Order online or visit our Bali stores.')
@@ -114,9 +114,50 @@
         </div>
       </div>
 
-      <!-- Products Grid (12 Items) -->
+      <!-- Products Grid -->
       <div class="catalog-products-grid" id="catalog-grid">
-
+        @if(isset($products) && $products->count() > 0)
+          @foreach($products as $product)
+            @php
+              $catName = strtolower($product->categoryRelation->name ?? $product->category ?? 'classic');
+              if (str_contains($catName, 'prem')) {
+                  $catData = 'premium';
+              } elseif (str_contains($catName, 'boho') || str_contains($catName, 'bohem')) {
+                  $catData = 'bohemian';
+              } elseif (str_contains($catName, 'bold')) {
+                  $catData = 'bold';
+              } else {
+                  $catData = 'classic';
+              }
+              $productImg = $product->primary_image ?? $product->image ?? 'images/product_tan.png';
+              $phone = preg_replace('/[^0-9]/', '', $contact['phone'] ?? '6281353055475');
+            @endphp
+            <div class="catalog-card"
+                 data-category="{{ $catData }}"
+                 data-name="{{ $product->name }}"
+                 data-custom-measurement="{{ json_encode($product->custom_measurment) }}"
+                 data-custom-guide="{{ json_encode($product->custom_guide) }}">
+              <div class="catalog-card-media">
+                <img src="{{ asset($productImg) }}" alt="{{ $product->name }}" loading="lazy" />
+                <div class="catalog-card-hover">
+                  <a href="javascript:void(0)" onclick="openWaOrderModal('{{ addslashes($product->name) }}', {{ json_encode($product->custom_measurment) }}, {{ json_encode($product->custom_guide) }})" class="btn-card-order">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Order via WhatsApp
+                  </a>
+                </div>
+              </div>
+              <div class="catalog-card-body">
+                <span class="catalog-series-tag">{{ $product->series ?? ($product->categoryRelation->name ?? 'Custom Series') }}</span>
+                <h3 class="catalog-boot-name">{{ $product->name }}</h3>
+                <p class="catalog-boot-specs">{{ $product->leather ?? 'Genuine Full Grain Leather' }} &bull; {{ $product->turnaround ?? 'Turnaround 7 Days' }}</p>
+                <div class="catalog-card-footer">
+                  <span class="boot-availability">Made to Order / In Stock</span>
+                  <a href="javascript:void(0)" onclick="openWaOrderModal('{{ addslashes($product->name) }}', {{ json_encode($product->custom_measurment) }}, {{ json_encode($product->custom_guide) }})" class="catalog-inquire-link">Inquire &rarr;</a>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        @else
         <!-- 1. Classic Tan -->
         <div class="catalog-card" data-category="classic" data-name="Classic Tan Cowboy Boots">
           <div class="catalog-card-media">
@@ -380,6 +421,7 @@
             </div>
           </div>
         </div>
+        @endif
 
       </div>
 
@@ -493,6 +535,23 @@
       </div>
     </div>
   </footer>
+
+<script>
+  window.PRODUCTS_CUSTOM_MEASUREMENTS = {
+    @if(isset($products))
+      @foreach($products as $p)
+        {!! json_encode($p->name) !!}: {!! json_encode($p->custom_measurment) !!},
+      @endforeach
+    @endif
+  };
+  window.PRODUCTS_CUSTOM_GUIDES = {
+    @if(isset($products))
+      @foreach($products as $p)
+        {!! json_encode($p->name) !!}: {!! json_encode($p->custom_guide) !!},
+      @endforeach
+    @endif
+  };
+</script>
 
 @include('visitor.partials.wa-modal')
 
