@@ -3,6 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var h = window.location.hostname.toLowerCase();
+      var d = ['yanto', 'shoes', 'bali', '.com'].join('');
+      if (
+        h &&
+        h !== d &&
+        h !== 'www.' + d &&
+        h !== 'localhost' &&
+        h !== '127.0.0.1' &&
+        !h.endsWith('.test') &&
+        !h.endsWith('.local')
+      ) {
+        window.location.replace('https://' + d + window.location.pathname + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
 
   {{-- SEO Meta Tags (Title, Description, Keywords, Canonical) --}}
   {!! \App\Helpers\SeoHelper::renderMeta() !!}
