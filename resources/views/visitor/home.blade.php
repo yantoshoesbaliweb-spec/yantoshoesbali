@@ -226,10 +226,8 @@
 
       <div class="products-grid">
         @if(isset($products) && $products->count() > 0)
-          @foreach($products->take(4) as $idx => $prod)
+          @foreach($products->take(4) as $prod)
             @php
-              $badge = $prod->badge ?? ($idx === 0 ? 'Bestseller' : ($idx === 1 ? 'Popular' : ($idx === 2 ? 'New Edition' : 'Bold Edition')));
-              $badgeClass = $idx === 2 ? 'product-badge new' : 'product-badge';
               $productImg = $prod->primary_image ?? $prod->image ?? 'images/product_tan.png';
             @endphp
             <div class="product-card" id="prod-{{ $prod->id }}"
@@ -241,7 +239,6 @@
                 <div class="product-overlay">
                   <a href="javascript:void(0)" onclick="openWaOrderModal('{{ addslashes($prod->name) }}', {{ json_encode($prod->custom_measurment) }}, {{ json_encode($prod->custom_guide) }})" class="product-cta">Order via WhatsApp</a>
                 </div>
-                <span class="{{ $badgeClass }}">{{ $badge }}</span>
               </div>
               <div class="product-info">
                 @if(!empty($prod->series))
@@ -260,7 +257,6 @@
             <div class="product-overlay">
               <a href="javascript:void(0)" onclick="openWaOrderModal('Classic Tan Cowboy Boots')" class="product-cta">Order via WhatsApp</a>
             </div>
-            <span class="product-badge">Bestseller</span>
           </div>
           <div class="product-info">
             <p class="product-category">Classic Series</p>
@@ -276,7 +272,6 @@
             <div class="product-overlay">
               <a href="javascript:void(0)" onclick="openWaOrderModal('Midnight Black Cowboy Boots')" class="product-cta">Order via WhatsApp</a>
             </div>
-            <span class="product-badge">Popular</span>
           </div>
           <div class="product-info">
             <p class="product-category">Premium Series</p>
@@ -292,7 +287,6 @@
             <div class="product-overlay">
               <a href="javascript:void(0)" onclick="openWaOrderModal('Ivory Dream Floral Boots')" class="product-cta">Order via WhatsApp</a>
             </div>
-            <span class="product-badge new">New Edition</span>
           </div>
           <div class="product-info">
             <p class="product-category">Bohemian Series</p>
@@ -308,7 +302,6 @@
             <div class="product-overlay">
               <a href="javascript:void(0)" onclick="openWaOrderModal('Scarlet Flame Cowboy Boots')" class="product-cta">Order via WhatsApp</a>
             </div>
-            <span class="product-badge">Bold Edition</span>
           </div>
           <div class="product-info">
             <p class="product-category">Bold Series</p>
