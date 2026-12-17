@@ -244,7 +244,9 @@
                 <span class="{{ $badgeClass }}">{{ $badge }}</span>
               </div>
               <div class="product-info">
-                <p class="product-category">{{ $prod->series ?? ($prod->categoryRelation->name ?? 'Custom Series') }}</p>
+                @if(!empty($prod->series))
+                  <p class="product-category">{{ $prod->series }}</p>
+                @endif
                 <h3 class="product-name">{{ $prod->name }}</h3>
                 <p class="product-detail">{{ $prod->leather ?? 'Genuine Cowhide' }} &#x2022; Turnaround: {{ $prod->turnaround ?? '7 Days' }}</p>
                 <p class="product-price">Made to Order / In-Store Stock</p>
@@ -602,13 +604,12 @@
         </div>
 
         <div class="footer-col">
-          <h4 class="footer-heading">Catalog &amp; Series</h4>
+          <h4 class="footer-heading">Catalog</h4>
           <ul>
-            <li><a href="{{ route('visitor.catalog') }}?category=all">All Boots Catalog</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=classic">Classic Series</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=premium">Premium Series</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=bohemian">Bohemian Series</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=bold">Bold Series</a></li>
+            <li><a href="{{ route('visitor.catalog') }}">All Boots Catalog</a></li>
+            <li><a href="#custom">Custom Order</a></li>
+            <li><a href="#guides">Shoe Toe &amp; Leather Guide</a></li>
+            <li><a href="#stores">Visit Bali Stores</a></li>
           </ul>
         </div>
 

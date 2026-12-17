@@ -42,12 +42,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(func
     Route::patch('/products/{product}/toggle', [AdminController::class, 'toggleProductStatus'])->name('products.toggle');
     Route::delete('/product-images/{productImage}', [AdminController::class, 'deleteProductImage'])->name('products.image.delete');
 
-    /* Categories CRUD */
-    Route::get('/categories', [AdminController::class, 'categories'])->name('categories');
-    Route::post('/categories', [AdminController::class, 'storeCategory'])->name('categories.store');
-    Route::put('/categories/{category}', [AdminController::class, 'updateCategory'])->name('categories.update');
-    Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
-
     /* User Profile / Setting User */
     Route::get('/profile', [UserProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [UserProfileController::class, 'update'])->name('profile.update');

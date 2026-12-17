@@ -12,7 +12,6 @@ class Product extends Model
     protected $fillable = [
         'name',
         'series',
-        'category_id',
         'image',
         'leather',
         'turnaround',
@@ -56,14 +55,6 @@ class Product extends Model
             }
             \Illuminate\Support\Facades\Cache::forget('products_active');
         });
-    }
-
-    /**
-     * Get the category this product belongs to.
-     */
-    public function categoryRelation()
-    {
-        return $this->belongsTo(Category::class, 'category_id');
     }
 
     /**

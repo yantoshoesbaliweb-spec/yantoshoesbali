@@ -15,8 +15,6 @@ class RoleAccess
         'admin.dashboard',
         'admin.products',
         'admin.products.*',
-        'admin.categories',
-        'admin.categories.*',
         'admin.profile',
         'admin.profile.*',
     ];

@@ -48,7 +48,6 @@
           <tr>
             <th style="width: 70px;">Image</th>
             <th>Name &amp; Series</th>
-            <th>Category</th>
             <th>Leather Material</th>
             <th>Turnaround</th>
             <th>Status</th>
@@ -71,11 +70,6 @@
                   </span>
                 @endif
               </div>
-            </td>
-            <td>
-              <span class="badge bg-secondary-subtle text-secondary px-2 py-1" style="font-size: 0.72rem;">
-                {{ $boot->categoryRelation->name ?? '-' }}
-              </span>
             </td>
             <td>
               <div class="text-truncate" style="max-width: 240px;" title="{{ $boot->leather }}">
@@ -163,7 +157,7 @@
         },
         order: [[1, 'asc']],
         columnDefs: [
-          { orderable: false, targets: [0, 6] }
+          { orderable: false, targets: [0, 5] }
         ]
       });
     }

@@ -57,22 +57,11 @@
               <label class="form-label fw-semibold" style="font-size: 0.82rem;">Series</label>
               <input type="text" class="form-control" name="series" placeholder="e.g. Heritage Classic Series" value="{{ old('series', $product->series ?? '') }}" />
             </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label fw-semibold" style="font-size: 0.82rem;">Category</label>
-              <select class="form-select" name="category_id">
-                <option value="">-- Select Category --</option>
-                @foreach($categories as $cat)
-                  <option value="{{ $cat->id }}" {{ old('category_id', $product->category_id ?? '') == $cat->id ? 'selected' : '' }}>
-                    {{ $cat->name }}
-                  </option>
-                @endforeach
-              </select>
-            </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6">
               <label class="form-label fw-semibold" style="font-size: 0.82rem;">Turnaround</label>
               <input type="text" class="form-control" name="turnaround" placeholder="e.g. 6-7 Days" value="{{ old('turnaround', $product->turnaround ?? '') }}" />
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6">
               <label class="form-label fw-semibold" style="font-size: 0.82rem;">Leather Material</label>
               <input type="text" class="form-control" name="leather" placeholder="e.g. Full Grain Cowhide" value="{{ old('leather', $product->leather ?? '') }}" />
             </div>

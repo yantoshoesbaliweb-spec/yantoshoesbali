@@ -79,7 +79,7 @@ class VisitorController extends Controller
         ]);
 
         $products = \Illuminate\Support\Facades\Cache::rememberForever('products_active', function () {
-            return Product::with(['categoryRelation', 'images'])->active()->ordered()->get();
+            return Product::with('images')->active()->ordered()->get();
         });
 
         return view('visitor.home', compact(
@@ -92,18 +92,28 @@ class VisitorController extends Controller
     /**
      * Display the boot catalog page for visitors.
      */
-    public function catalog()
+    public function catalog(Request $request)
     {
-        $products = \Illuminate\Support\Facades\Cache::rememberForever('products_active', function () {
-            return Product::with(['categoryRelation', 'images'])->active()->ordered()->get();
-        });
-        
+        $search = trim((string) $request->query('search', ''));
+
+        $query = Product::with('images')->active()->ordered();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('series', 'like', "%{$search}%")
+                  ->orWhere('leather', 'like', "%{$search}%");
+            });
+        }
+
+        $products = $query->paginate(12)->withQueryString();
+
         $contact = Content::getByKey('contact');
 
         // SEO Meta Tags
         SeoHelper::reset();
         SeoHelper::setTitle('Handcrafted Boots Catalog');
-        SeoHelper::setDescription('Browse our full catalog of handcrafted genuine leather cowboy boots. Classic, Bohemian, Bold, and Premium series. Made in Bali, shipped worldwide.');
+        SeoHelper::setDescription('Browse our full catalog of handcrafted genuine leather cowboy boots. Made in Bali, shipped worldwide.');
         SeoHelper::setUrl(route('visitor.catalog'));
         SeoHelper::setImage(asset('images/hero_boots.png'));
         SeoHelper::setKeywords('cowboy boots catalog, leather boots collection, western boots, handmade boots bali, yanto shoes catalog');
@@ -111,20 +121,20 @@ class VisitorController extends Controller
 
         // JSON-LD: ItemList for catalog
         $itemList = [];
+        $startPosition = $products->firstItem() ?? 1;
         foreach ($products as $idx => $product) {
             $itemList[] = [
                 '@type' => 'ListItem',
-                'position' => $idx + 1,
+                'position' => $startPosition + $idx,
                 'item' => [
                     '@type' => 'Product',
                     'name' => $product->name,
                     'description' => ($product->series ? $product->series . ' — ' : '') . ($product->leather ?? 'Genuine Leather'),
-                    'image' => asset($product->image),
+                    'image' => asset($product->primary_image ?? $product->image ?? 'images/product_tan.png'),
                     'brand' => [
                         '@type' => 'Brand',
                         'name' => 'Yanto Shoes Bali',
                     ],
-                    'category' => $product->categoryRelation->name ?? null,
                 ],
             ];
         }
@@ -134,11 +144,11 @@ class VisitorController extends Controller
                 '@context' => 'https://schema.org',
                 '@type' => 'ItemList',
                 'name' => 'Yanto Shoes Bali - Handcrafted Boots Catalog',
-                'numberOfItems' => count($itemList),
+                'numberOfItems' => $products->total(),
                 'itemListElement' => $itemList,
             ]);
         }
 
-        return view('visitor.catalog', compact('products', 'contact'));
+        return view('visitor.catalog', compact('products', 'contact', 'search'));
     }
 }

@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Leather;
 use App\Models\Product;
-use App\Models\Category;
 use App\Models\ProductImage;
 use App\Models\ShoeToe;
-use App\Models\Leather;
 use App\Models\VisitorLog;
 use App\Services\MediaService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
@@ -28,7 +27,7 @@ class AdminController extends Controller
         $totalProducts = Product::count();
         $activeProducts = Product::active()->count();
 
-        $recentProducts = Product::with('images', 'categoryRelation')->ordered()->take(3)->get();
+        $recentProducts = Product::with('images')->ordered()->take(3)->get();
 
         return view('admin.dashboard', compact(
             'now',
@@ -47,7 +46,8 @@ class AdminController extends Controller
      */
     public function products()
     {
-        $products = Product::with('images', 'categoryRelation')->ordered()->get();
+        $products = Product::with('images')->ordered()->get();
+
         return view('admin.products', compact('products'));
     }
 
@@ -56,10 +56,8 @@ class AdminController extends Controller
      */
     public function createProduct()
     {
-        $categories = Category::orderBy('name')->get();
         return view('admin.product-form', [
             'product' => null,
-            'categories' => $categories,
         ]);
     }
 
@@ -69,10 +67,9 @@ class AdminController extends Controller
     public function editProduct(Product $product)
     {
         $product->load('images');
-        $categories = Category::orderBy('name')->get();
+
         return view('admin.product-form', [
             'product' => $product,
-            'categories' => $categories,
         ]);
     }
 
@@ -84,7 +81,6 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'series' => 'nullable|string|max:255',
-            'category_id' => 'nullable|exists:categories,id',
             'leather' => 'nullable|string|max:255',
             'turnaround' => 'nullable|string|max:100',
             'image_files' => 'nullable|array|max:10',
@@ -95,7 +91,7 @@ class AdminController extends Controller
             'custom_guide_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
         ]);
 
-        $data = $request->only(['name', 'series', 'category_id', 'leather', 'turnaround']);
+        $data = $request->only(['name', 'series', 'leather', 'turnaround']);
         $data['sort_order'] = Product::max('sort_order') + 1;
         $data['status'] = 'Active';
         $data['custom_measurment'] = $this->parseCustomMeasurement($request);
@@ -108,9 +104,9 @@ class AdminController extends Controller
             $sortOrder = 0;
             foreach ($request->file('image_files') as $file) {
                 if ($file->isValid()) {
-                    $filename = 'product_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $filename = 'product_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                     $storedPath = $file->storeAs('products', $filename, 'public');
-                    $imagePath = 'storage/' . $storedPath;
+                    $imagePath = 'storage/'.$storedPath;
 
                     ProductImage::create([
                         'product_id' => $product->id,
@@ -137,7 +133,6 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'series' => 'nullable|string|max:255',
-            'category_id' => 'nullable|exists:categories,id',
             'leather' => 'nullable|string|max:255',
             'turnaround' => 'nullable|string|max:100',
             'image_files' => 'nullable|array|max:10',
@@ -148,11 +143,7 @@ class AdminController extends Controller
             'custom_guide_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
         ]);
 
-        $data = $request->only(['name', 'series', 'category_id', 'leather', 'turnaround']);
-
-        if (!$request->category_id) {
-            $data['category_id'] = null;
-        }
+        $data = $request->only(['name', 'series', 'leather', 'turnaround']);
         $data['custom_measurment'] = $this->parseCustomMeasurement($request);
         $data['custom_guide'] = $this->parseCustomGuide($request, $product);
 
@@ -165,9 +156,9 @@ class AdminController extends Controller
 
             foreach ($request->file('image_files') as $file) {
                 if ($file->isValid()) {
-                    $filename = 'product_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $filename = 'product_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                     $storedPath = $file->storeAs('products', $filename, 'public');
-                    $imagePath = 'storage/' . $storedPath;
+                    $imagePath = 'storage/'.$storedPath;
 
                     ProductImage::create([
                         'product_id' => $product->id,
@@ -184,7 +175,7 @@ class AdminController extends Controller
             }
         }
 
-        return redirect()->route('admin.products')->with('success', '"' . $product->name . '" updated successfully!');
+        return redirect()->route('admin.products')->with('success', '"'.$product->name.'" updated successfully!');
     }
 
     /**
@@ -194,7 +185,8 @@ class AdminController extends Controller
     {
         $name = $product->name;
         $product->delete();
-        return redirect()->route('admin.products')->with('success', '"' . $name . '" deleted successfully!');
+
+        return redirect()->route('admin.products')->with('success', '"'.$name.'" deleted successfully!');
     }
 
     /**
@@ -222,7 +214,8 @@ class AdminController extends Controller
     {
         $product->status = $product->status === 'Active' ? 'Inactive' : 'Active';
         $product->save();
-        return redirect()->route('admin.products')->with('success', '"' . $product->name . '" is now ' . $product->status . '.');
+
+        return redirect()->route('admin.products')->with('success', '"'.$product->name.'" is now '.$product->status.'.');
     }
 
     /**
@@ -236,7 +229,7 @@ class AdminController extends Controller
             $input = is_array($decoded) ? $decoded : null;
         }
 
-        if (!is_array($input)) {
+        if (! is_array($input)) {
             return null;
         }
 
@@ -247,7 +240,7 @@ class AdminController extends Controller
                     'name' => trim($entry),
                     'unit' => 'cm',
                 ];
-            } elseif (is_array($entry) && !empty(trim($entry['name'] ?? ''))) {
+            } elseif (is_array($entry) && ! empty(trim($entry['name'] ?? ''))) {
                 $items[] = [
                     'name' => trim($entry['name']),
                     'unit' => trim($entry['unit'] ?? 'cm') ?: 'cm',
@@ -255,7 +248,7 @@ class AdminController extends Controller
             }
         }
 
-        return !empty($items) ? array_values($items) : null;
+        return ! empty($items) ? array_values($items) : null;
     }
 
     /**
@@ -269,7 +262,7 @@ class AdminController extends Controller
             $rawGuides = is_array($decoded) ? $decoded : null;
         }
 
-        if (!is_array($rawGuides) && !$request->hasFile('custom_guide_files')) {
+        if (! is_array($rawGuides) && ! $request->hasFile('custom_guide_files')) {
             return $existingProduct ? $existingProduct->custom_guide : null;
         }
 
@@ -284,12 +277,12 @@ class AdminController extends Controller
                 // Check if a new file was uploaded for this row
                 if (isset($guideFiles[$idx]) && $guideFiles[$idx]->isValid()) {
                     $file = $guideFiles[$idx];
-                    $filename = 'guide_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $filename = 'guide_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                     $storedPath = $file->storeAs('guides', $filename, 'public');
-                    $imagePath = 'storage/' . $storedPath;
+                    $imagePath = 'storage/'.$storedPath;
                 }
 
-                if (!empty($imagePath)) {
+                if (! empty($imagePath)) {
                     $guides[] = [
                         'title' => $title,
                         'image' => $imagePath,
@@ -298,54 +291,7 @@ class AdminController extends Controller
             }
         }
 
-        return !empty($guides) ? array_values($guides) : null;
-    }
-
-    /**
-     * Display the categories management view.
-     */
-    public function categories()
-    {
-        $categories = Category::withCount('products')->orderBy('name')->get();
-        return view('admin.categories', compact('categories'));
-    }
-
-    /**
-     * Store a new category.
-     */
-    public function storeCategory(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100|unique:categories,name',
-        ]);
-
-        Category::create($request->only('name'));
-
-        return redirect()->route('admin.categories')->with('success', 'Category added successfully!');
-    }
-
-    /**
-     * Update a category.
-     */
-    public function updateCategory(Request $request, Category $category)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100|unique:categories,name,' . $category->id,
-        ]);
-
-        $category->update($request->only('name'));
-
-        return redirect()->route('admin.categories')->with('success', '"' . $category->name . '" updated successfully!');
-    }
-
-    /**
-     * Delete a category.
-     */
-    public function deleteCategory(Category $category)
-    {
-        $name = $category->name;
-        $category->delete();
-        return redirect()->route('admin.categories')->with('success', '"' . $name . '" deleted successfully!');
+        return ! empty($guides) ? array_values($guides) : null;
     }
 
     /**
@@ -355,6 +301,7 @@ class AdminController extends Controller
     {
         $shoeToes = ShoeToe::orderBy('sort_order')->orderBy('id')->get();
         $canAdd = $shoeToes->count() < 6;
+
         return view('admin.guides.shoe-toes', compact('shoeToes', 'canAdd'));
     }
 
@@ -367,6 +314,7 @@ class AdminController extends Controller
             return redirect()->route('admin.guides.shoe-toes')->with('error', 'Maksimal 6 item shoe toe.');
         }
         $shoeToe = null;
+
         return view('admin.guides.shoe-toe-form', compact('shoeToe'));
     }
 
@@ -395,24 +343,24 @@ class AdminController extends Controller
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            if (!$file->isValid()) {
+            if (! $file->isValid()) {
                 return back()->withInput()->withErrors([
-                    'image' => 'File gambar gagal diunggah: ' . ($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.')
+                    'image' => 'File gambar gagal diunggah: '.($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.'),
                 ]);
             }
 
             try {
-                $filename = 'toe_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filename = 'toe_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $storedPath = $file->storeAs('guides', $filename, 'public');
-                if (!$storedPath) {
+                if (! $storedPath) {
                     return back()->withInput()->withErrors([
-                        'image' => 'Gagal menyimpan file gambar ke server. Pastikan folder storage dapat ditulisi.'
+                        'image' => 'Gagal menyimpan file gambar ke server. Pastikan folder storage dapat ditulisi.',
                     ]);
                 }
-                $data['image'] = 'storage/' . $storedPath;
+                $data['image'] = 'storage/'.$storedPath;
             } catch (\Throwable $e) {
                 return back()->withInput()->withErrors([
-                    'image' => 'Terjadi kesalahan saat memproses gambar: ' . $e->getMessage()
+                    'image' => 'Terjadi kesalahan saat memproses gambar: '.$e->getMessage(),
                 ]);
             }
         }
@@ -451,28 +399,28 @@ class AdminController extends Controller
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            if (!$file->isValid()) {
+            if (! $file->isValid()) {
                 return back()->withInput()->withErrors([
-                    'image' => 'File gambar gagal diunggah: ' . ($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.')
+                    'image' => 'File gambar gagal diunggah: '.($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.'),
                 ]);
             }
 
             try {
-                $filename = 'toe_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filename = 'toe_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $storedPath = $file->storeAs('guides', $filename, 'public');
-                if (!$storedPath) {
+                if (! $storedPath) {
                     return back()->withInput()->withErrors([
-                        'image' => 'Gagal menyimpan file gambar ke server. Gambar lama tetap dipertahankan.'
+                        'image' => 'Gagal menyimpan file gambar ke server. Gambar lama tetap dipertahankan.',
                     ]);
                 }
-                $newImagePath = 'storage/' . $storedPath;
-                if (!empty($shoeToe->image) && $shoeToe->image !== $newImagePath) {
+                $newImagePath = 'storage/'.$storedPath;
+                if (! empty($shoeToe->image) && $shoeToe->image !== $newImagePath) {
                     $oldImageToDelete = $shoeToe->image;
                 }
                 $data['image'] = $newImagePath;
             } catch (\Throwable $e) {
                 return back()->withInput()->withErrors([
-                    'image' => 'Terjadi kesalahan saat memproses gambar: ' . $e->getMessage()
+                    'image' => 'Terjadi kesalahan saat memproses gambar: '.$e->getMessage(),
                 ]);
             }
         }
@@ -494,7 +442,8 @@ class AdminController extends Controller
     {
         $name = $shoeToe->name;
         $shoeToe->delete();
-        return redirect()->route('admin.guides.shoe-toes')->with('success', '"' . $name . '" berhasil dihapus.');
+
+        return redirect()->route('admin.guides.shoe-toes')->with('success', '"'.$name.'" berhasil dihapus.');
     }
 
     /**
@@ -504,6 +453,7 @@ class AdminController extends Controller
     {
         $leathers = Leather::orderBy('sort_order')->orderBy('id')->get();
         $canAdd = $leathers->count() < 6;
+
         return view('admin.guides.leathers', compact('leathers', 'canAdd'));
     }
 
@@ -516,6 +466,7 @@ class AdminController extends Controller
             return redirect()->route('admin.guides.leathers')->with('error', 'Maksimal 6 item leather.');
         }
         $leather = null;
+
         return view('admin.guides.leather-form', compact('leather'));
     }
 
@@ -544,24 +495,24 @@ class AdminController extends Controller
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            if (!$file->isValid()) {
+            if (! $file->isValid()) {
                 return back()->withInput()->withErrors([
-                    'image' => 'File gambar gagal diunggah: ' . ($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.')
+                    'image' => 'File gambar gagal diunggah: '.($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.'),
                 ]);
             }
 
             try {
-                $filename = 'leather_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filename = 'leather_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $storedPath = $file->storeAs('guides', $filename, 'public');
-                if (!$storedPath) {
+                if (! $storedPath) {
                     return back()->withInput()->withErrors([
-                        'image' => 'Gagal menyimpan file gambar ke server. Pastikan folder storage dapat ditulisi.'
+                        'image' => 'Gagal menyimpan file gambar ke server. Pastikan folder storage dapat ditulisi.',
                     ]);
                 }
-                $data['image'] = 'storage/' . $storedPath;
+                $data['image'] = 'storage/'.$storedPath;
             } catch (\Throwable $e) {
                 return back()->withInput()->withErrors([
-                    'image' => 'Terjadi kesalahan saat memproses gambar: ' . $e->getMessage()
+                    'image' => 'Terjadi kesalahan saat memproses gambar: '.$e->getMessage(),
                 ]);
             }
         }
@@ -600,28 +551,28 @@ class AdminController extends Controller
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            if (!$file->isValid()) {
+            if (! $file->isValid()) {
                 return back()->withInput()->withErrors([
-                    'image' => 'File gambar gagal diunggah: ' . ($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.')
+                    'image' => 'File gambar gagal diunggah: '.($file->getErrorMessage() ?: 'File tidak valid atau terputus saat upload.'),
                 ]);
             }
 
             try {
-                $filename = 'leather_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filename = 'leather_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $storedPath = $file->storeAs('guides', $filename, 'public');
-                if (!$storedPath) {
+                if (! $storedPath) {
                     return back()->withInput()->withErrors([
-                        'image' => 'Gagal menyimpan file gambar ke server. Gambar lama tetap dipertahankan.'
+                        'image' => 'Gagal menyimpan file gambar ke server. Gambar lama tetap dipertahankan.',
                     ]);
                 }
-                $newImagePath = 'storage/' . $storedPath;
-                if (!empty($leather->image) && $leather->image !== $newImagePath) {
+                $newImagePath = 'storage/'.$storedPath;
+                if (! empty($leather->image) && $leather->image !== $newImagePath) {
                     $oldImageToDelete = $leather->image;
                 }
                 $data['image'] = $newImagePath;
             } catch (\Throwable $e) {
                 return back()->withInput()->withErrors([
-                    'image' => 'Terjadi kesalahan saat memproses gambar: ' . $e->getMessage()
+                    'image' => 'Terjadi kesalahan saat memproses gambar: '.$e->getMessage(),
                 ]);
             }
         }
@@ -642,7 +593,8 @@ class AdminController extends Controller
     {
         $name = $leather->name;
         $leather->delete();
-        return redirect()->route('admin.guides.leathers')->with('success', '"' . $name . '" berhasil dihapus.');
+
+        return redirect()->route('admin.guides.leathers')->with('success', '"'.$name.'" berhasil dihapus.');
     }
 
     /**

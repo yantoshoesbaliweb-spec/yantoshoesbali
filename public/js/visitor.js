@@ -208,57 +208,5 @@
     }
   }, { passive: true });
 
-  /* ---- Catalog Filter & Search ---- */
-  const filterTabs = document.querySelectorAll('.filter-tab');
-  const catalogCards = document.querySelectorAll('.catalog-card');
-  const searchInput = document.getElementById('catalog-search-input');
-
-  function filterCatalog() {
-    const activeTab = document.querySelector('.filter-tab.active');
-    const selectedCategory = activeTab ? activeTab.getAttribute('data-filter') : 'all';
-    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-
-    catalogCards.forEach(card => {
-      const category = card.getAttribute('data-category');
-      const name = (card.getAttribute('data-name') || '').toLowerCase();
-      const text = card.textContent.toLowerCase();
-
-      const matchCategory = selectedCategory === 'all' || category === selectedCategory;
-      const matchSearch = query === '' || name.includes(query) || text.includes(query);
-
-      if (matchCategory && matchSearch) {
-        card.style.display = 'flex';
-      } else {
-        card.style.display = 'none';
-      }
-    });
-  }
-
-  if (filterTabs.length > 0) {
-    filterTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        filterTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        filterCatalog();
-      });
-    });
-
-    if (searchInput) {
-      searchInput.addEventListener('input', filterCatalog);
-    }
-
-    // Check URL parameters for ?category=...
-    const urlParams = new URLSearchParams(window.location.search);
-    const categoryParam = urlParams.get('category');
-    if (categoryParam) {
-      const targetTab = document.querySelector(`.filter-tab[data-filter="${categoryParam}"]`);
-      if (targetTab) {
-        filterTabs.forEach(t => t.classList.remove('active'));
-        targetTab.classList.add('active');
-        filterCatalog();
-      }
-    }
-  }
-
 })();
 

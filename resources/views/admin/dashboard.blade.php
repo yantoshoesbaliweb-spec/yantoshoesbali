@@ -168,7 +168,7 @@
               <tr style="border-bottom: 2px solid var(--admin-border); color: var(--admin-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;">
                 <th class="py-3" style="width: 72px;">Photo</th>
                 <th class="py-3">Product Name</th>
-                <th class="py-3">Category / Series</th>
+                <th class="py-3">Series</th>
                 <th class="py-3">Turnaround</th>
                 <th class="py-3">Status</th>
                 <th class="py-3 text-end">Action</th>
@@ -193,7 +193,7 @@
                 </td>
                 <td class="py-3">
                   <span class="badge px-2.5 py-1" style="background: var(--admin-surface-soft); color: var(--admin-text); font-size: 0.8rem; border: 1px solid var(--admin-border); font-weight: 500;">
-                    {{ $p->series ?? ($p->categoryRelation->name ?? '-') }}
+                    {{ $p->series ?: '-' }}
                   </span>
                 </td>
                 <td class="py-3">

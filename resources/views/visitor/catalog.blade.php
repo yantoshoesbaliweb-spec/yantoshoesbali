@@ -98,42 +98,39 @@
   <main class="catalog-main-section">
     <div class="container">
 
-      <!-- Interactive Filter Bar -->
+      <!-- Catalog Toolbar -->
       <div class="catalog-toolbar">
-        <div class="catalog-filter-tabs" id="catalog-filter-tabs">
-          <button class="filter-tab active" data-filter="all">All Styles <span class="tab-count">(12)</span></button>
-          <button class="filter-tab" data-filter="classic">Classic Series <span class="tab-count">(3)</span></button>
-          <button class="filter-tab" data-filter="premium">Premium Series <span class="tab-count">(3)</span></button>
-          <button class="filter-tab" data-filter="bohemian">Bohemian Series <span class="tab-count">(3)</span></button>
-          <button class="filter-tab" data-filter="bold">Bold Series <span class="tab-count">(3)</span></button>
+        <div class="catalog-result-info">
+          @if($products->total() > 0)
+            Showing <strong>{{ $products->firstItem() }}&ndash;{{ $products->lastItem() }}</strong> of <strong>{{ $products->total() }}</strong> products
+          @else
+            Showing <strong>0</strong> products
+          @endif
+          @if(!empty($search))
+            <span class="catalog-search-tag">
+              for &ldquo;{{ $search }}&rdquo;
+              <a href="{{ route('visitor.catalog') }}" class="catalog-search-clear" aria-label="Clear search">&times;</a>
+            </span>
+          @endif
         </div>
 
-        <div class="catalog-search-wrap">
+        <form action="{{ route('visitor.catalog') }}" method="GET" class="catalog-search-wrap">
           <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="catalog-search-input" class="catalog-search-input" placeholder="Search by model, leather, or style..." />
-        </div>
+          <input type="text" name="search" id="catalog-search-input" class="catalog-search-input" value="{{ $search ?? '' }}" placeholder="Search by model, leather, or series..." />
+          @if(!empty($search))
+            <a href="{{ route('visitor.catalog') }}" class="catalog-search-reset" aria-label="Reset search">&times;</a>
+          @endif
+        </form>
       </div>
 
       <!-- Products Grid -->
-      <div class="catalog-products-grid" id="catalog-grid">
-        @if(isset($products) && $products->count() > 0)
+      @if($products->count() > 0)
+        <div class="catalog-products-grid" id="catalog-grid">
           @foreach($products as $product)
             @php
-              $catName = strtolower($product->categoryRelation->name ?? $product->category ?? 'classic');
-              if (str_contains($catName, 'prem')) {
-                  $catData = 'premium';
-              } elseif (str_contains($catName, 'boho') || str_contains($catName, 'bohem')) {
-                  $catData = 'bohemian';
-              } elseif (str_contains($catName, 'bold')) {
-                  $catData = 'bold';
-              } else {
-                  $catData = 'classic';
-              }
               $productImg = $product->primary_image ?? $product->image ?? 'images/product_tan.png';
-              $phone = preg_replace('/[^0-9]/', '', $contact['phone'] ?? '6281353055475');
             @endphp
             <div class="catalog-card"
-                 data-category="{{ $catData }}"
                  data-name="{{ $product->name }}"
                  data-custom-measurement="{{ json_encode($product->custom_measurment) }}"
                  data-custom-guide="{{ json_encode($product->custom_guide) }}">
@@ -147,7 +144,9 @@
                 </div>
               </div>
               <div class="catalog-card-body">
-                <span class="catalog-series-tag">{{ $product->series ?? ($product->categoryRelation->name ?? 'Custom Series') }}</span>
+                @if(!empty($product->series))
+                  <span class="catalog-series-tag">{{ $product->series }}</span>
+                @endif
                 <h3 class="catalog-boot-name">{{ $product->name }}</h3>
                 <p class="catalog-boot-specs">{{ $product->leather ?? 'Genuine Full Grain Leather' }} &bull; {{ $product->turnaround ?? 'Turnaround 7 Days' }}</p>
                 <div class="catalog-card-footer">
@@ -157,273 +156,79 @@
               </div>
             </div>
           @endforeach
-        @else
-        <!-- 1. Classic Tan -->
-        <div class="catalog-card" data-category="classic" data-name="Classic Tan Cowboy Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_tan.png') }}" alt="Classic Tan Cowboy Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Classic%20Tan%20Cowboy%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Classic Series</span>
-            <h3 class="catalog-boot-name">Classic Tan Cowboy Boots</h3>
-            <p class="catalog-boot-specs">Genuine Tan Cowhide &bull; Traditional Western Stitching &bull; 4.5cm Cuban Heel</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Made to Order / In Stock</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Classic%20Tan%20Cowboy%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
         </div>
 
-        <!-- 2. Midnight Black -->
-        <div class="catalog-card" data-category="premium" data-name="Midnight Black Cowboy Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_black.png') }}" alt="Midnight Black Cowboy Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Midnight%20Black%20Cowboy%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Premium Series</span>
-            <h3 class="catalog-boot-name">Midnight Black Cowboy Boots</h3>
-            <p class="catalog-boot-specs">Full-Grain Leather &bull; Silver Buckle Accent &bull; Goodyear Welted Sole</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Made to Order / In Stock</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Midnight%20Black%20Cowboy%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
+        @if($products->hasPages())
+          @php
+            $currentPage = $products->currentPage();
+            $lastPage = $products->lastPage();
+            $startPage = max(1, $currentPage - 2);
+            $endPage = min($lastPage, $currentPage + 2);
+          @endphp
+          <nav class="catalog-pagination" aria-label="Catalog pagination">
+            <ul class="pagination-list">
+              {{-- Previous --}}
+              <li>
+                @if($products->onFirstPage())
+                  <span class="pagination-link disabled" aria-disabled="true">&lsaquo; Prev</span>
+                @else
+                  <a class="pagination-link" href="{{ $products->previousPageUrl() }}" rel="prev">&lsaquo; Prev</a>
+                @endif
+              </li>
 
-        <!-- 3. Ivory Dream -->
-        <div class="catalog-card" data-category="bohemian" data-name="Ivory Dream Floral Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_cream.png') }}" alt="Ivory Dream Floral Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Ivory%20Dream%20Floral%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Bohemian Series</span>
-            <h3 class="catalog-boot-name">Ivory Dream Floral Boots</h3>
-            <p class="catalog-boot-specs">Ultra-Soft Ivory Cowhide &bull; Embroidered Floral Motif &bull; Pointed Toe</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Made to Order / In Stock</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Ivory%20Dream%20Floral%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
+              {{-- First page + ellipsis --}}
+              @if($startPage > 1)
+                <li>
+                  <a class="pagination-link" href="{{ $products->url(1) }}">1</a>
+                </li>
+                @if($startPage > 2)
+                  <li><span class="pagination-ellipsis">&hellip;</span></li>
+                @endif
+              @endif
 
-        <!-- 4. Scarlet Flame -->
-        <div class="catalog-card" data-category="bold" data-name="Scarlet Flame Cowboy Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_red.png') }}" alt="Scarlet Flame Cowboy Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Scarlet%20Flame%20Cowboy%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Bold Series</span>
-            <h3 class="catalog-boot-name">Scarlet Flame Cowboy Boots</h3>
-            <p class="catalog-boot-specs">Crimson Burnished Leather &bull; Signature Flame Inlay &bull; Leather Heel</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Made to Order / In Stock</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Scarlet%20Flame%20Cowboy%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
+              {{-- Page window --}}
+              @for($page = $startPage; $page <= $endPage; $page++)
+                <li>
+                  @if($page === $currentPage)
+                    <span class="pagination-link active" aria-current="page">{{ $page }}</span>
+                  @else
+                    <a class="pagination-link" href="{{ $products->url($page) }}">{{ $page }}</a>
+                  @endif
+                </li>
+              @endfor
 
-        <!-- 5. Vintage Havana -->
-        <div class="catalog-card" data-category="classic" data-name="Vintage Havana Brown Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/hero_boots.png') }}" alt="Vintage Havana Brown Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Vintage%20Havana%20Brown%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Classic Series</span>
-            <h3 class="catalog-boot-name">Vintage Havana Brown Boots</h3>
-            <p class="catalog-boot-specs">Distressed Havana Leather &bull; Double Pull Straps &bull; Ergonomic Insole</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Vintage%20Havana%20Brown%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
+              {{-- Last page + ellipsis --}}
+              @if($endPage < $lastPage)
+                @if($endPage < $lastPage - 1)
+                  <li><span class="pagination-ellipsis">&hellip;</span></li>
+                @endif
+                <li>
+                  <a class="pagination-link" href="{{ $products->url($lastPage) }}">{{ $lastPage }}</a>
+                </li>
+              @endif
 
-        <!-- 6. Obsidian Night Rider -->
-        <div class="catalog-card" data-category="premium" data-name="Obsidian Night Rider Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/collection.png') }}" alt="Obsidian Night Rider Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Obsidian%20Night%20Rider%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Premium Series</span>
-            <h3 class="catalog-boot-name">Obsidian Night Rider Boots</h3>
-            <p class="catalog-boot-specs">Matte Calfskin Leather &bull; Reinforced Heel Counter &bull; Sleek Black Welt</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Obsidian%20Night%20Rider%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 7. Desert Sand Suede -->
-        <div class="catalog-card" data-category="bohemian" data-name="Desert Sand Suede Western">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_cream.png') }}" alt="Desert Sand Suede Western" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Desert%20Sand%20Suede%20Western" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Bohemian Series</span>
-            <h3 class="catalog-boot-name">Desert Sand Suede Western</h3>
-            <p class="catalog-boot-specs">Velvety Suede Leather &bull; Feather Cut Inlay &bull; Comfort Cushioned Footbed</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Desert%20Sand%20Suede%20Western" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8. Royal Cognac Heritage -->
-        <div class="catalog-card" data-category="bold" data-name="Royal Cognac Heritage Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_tan.png') }}" alt="Royal Cognac Heritage Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Royal%20Cognac%20Heritage%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Bold Series</span>
-            <h3 class="catalog-boot-name">Royal Cognac Heritage Boots</h3>
-            <p class="catalog-boot-specs">Antique Cognac Cowhide &bull; Hand-Burnished Patina &bull; Wingtip Toe Detailing</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Royal%20Cognac%20Heritage%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 9. Dusty Rose Boho -->
-        <div class="catalog-card" data-category="bohemian" data-name="Dusty Rose Boho Western">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_red.png') }}" alt="Dusty Rose Boho Western" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Dusty%20Rose%20Boho%20Western" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Bohemian Series</span>
-            <h3 class="catalog-boot-name">Dusty Rose Boho Western</h3>
-            <p class="catalog-boot-specs">Hand-Dyed Rose Leather &bull; Contrast Ivory Stitch &bull; Mid-Calf Silhouette</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Dusty%20Rose%20Boho%20Western" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 10. Rustic Chestnut -->
-        <div class="catalog-card" data-category="classic" data-name="Rustic Chestnut Work Western">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_tan.png') }}" alt="Rustic Chestnut Work Western" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Rustic%20Chestnut%20Work%20Western" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Classic Series</span>
-            <h3 class="catalog-boot-name">Rustic Chestnut Work Western</h3>
-            <p class="catalog-boot-specs">Oiled Pull-Up Leather &bull; Weatherproof Treatment &bull; Sturdy Rubber Lug Sole</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Rustic%20Chestnut%20Work%20Western" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 11. Viper Ember -->
-        <div class="catalog-card" data-category="bold" data-name="Viper Ember Textured Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/product_black.png') }}" alt="Viper Ember Textured Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Viper%20Ember%20Textured%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Bold Series</span>
-            <h3 class="catalog-boot-name">Viper Ember Textured Boots</h3>
-            <p class="catalog-boot-specs">Embossed Texture Cowhide &bull; Snip Toe Silhouette &bull; Antiqued Brass Rivets</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Viper%20Ember%20Textured%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 12. Platinum Eclipse -->
-        <div class="catalog-card" data-category="premium" data-name="Platinum Eclipse Dress Boots">
-          <div class="catalog-card-media">
-            <img src="{{ asset('images/craftsmanship.png') }}" alt="Platinum Eclipse Dress Boots" loading="lazy" />
-            <div class="catalog-card-hover">
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20I%20would%20like%20to%20order%20the%20Platinum%20Eclipse%20Dress%20Boots" target="_blank" class="btn-card-order">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Order via WhatsApp
-              </a>
-            </div>
-          </div>
-          <div class="catalog-card-body">
-            <span class="catalog-series-tag">Premium Series</span>
-            <h3 class="catalog-boot-name">Platinum Eclipse Dress Boots</h3>
-            <p class="catalog-boot-specs">Hand-Polished Black Calfskin &bull; Tonal Minimalist Stitch &bull; Beveled Leather Waist</p>
-            <div class="catalog-card-footer">
-              <span class="boot-availability">Custom Made in 7 Days</span>
-              <a href="https://wa.me/6281353055475?text=Hi%20Yanto%20Shoes%20Bali%2C%20inquire%20price%20for%20Platinum%20Eclipse%20Dress%20Boots" target="_blank" class="catalog-inquire-link">Inquire &rarr;</a>
-            </div>
-          </div>
-        </div>
+              {{-- Next --}}
+              <li>
+                @if($products->hasMorePages())
+                  <a class="pagination-link" href="{{ $products->nextPageUrl() }}" rel="next">Next &rsaquo;</a>
+                @else
+                  <span class="pagination-link disabled" aria-disabled="true">Next &rsaquo;</span>
+                @endif
+              </li>
+            </ul>
+          </nav>
         @endif
-
-      </div>
+      @else
+        <div class="catalog-empty-state">
+          <h3>No products found</h3>
+          @if(!empty($search))
+            <p>We couldn&rsquo;t find any boots matching &ldquo;{{ $search }}&rdquo;. Try another keyword or view all products.</p>
+            <a href="{{ route('visitor.catalog') }}" class="btn btn-primary">View All Products</a>
+          @else
+            <p>Our catalog is currently being updated. Contact us via WhatsApp for custom handcrafted boots.</p>
+          @endif
+        </div>
+      @endif
 
       <!-- Custom Banner in Catalog -->
       <div class="catalog-custom-banner">
@@ -496,13 +301,12 @@
         </div>
 
         <div class="footer-col">
-          <h4 class="footer-heading">Catalog &amp; Series</h4>
+          <h4 class="footer-heading">Catalog</h4>
           <ul>
-            <li><a href="{{ route('visitor.catalog') }}?category=all">All Boots Catalog</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=classic">Classic Series</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=premium">Premium Series</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=bohemian">Bohemian Series</a></li>
-            <li><a href="{{ route('visitor.catalog') }}?category=bold">Bold Series</a></li>
+            <li><a href="{{ route('visitor.catalog') }}">All Boots Catalog</a></li>
+            <li><a href="{{ route('visitor.home') }}#custom">Custom Order</a></li>
+            <li><a href="{{ route('visitor.home') }}#guides">Shoe Toe &amp; Leather Guide</a></li>
+            <li><a href="{{ route('visitor.home') }}#stores">Visit Bali Stores</a></li>
           </ul>
         </div>
 

@@ -2586,48 +2586,46 @@ ul {
   flex-wrap: wrap;
 }
 
-.catalog-filter-tabs {
+.catalog-result-info {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
-.filter-tab {
+.catalog-result-info strong {
+  color: var(--color-cream);
+  font-weight: 500;
+}
+
+.catalog-search-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-gold-light);
+  font-size: 0.78rem;
+}
+
+.catalog-search-clear {
   color: var(--color-text-muted);
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 10px 18px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: var(--transition);
+  font-size: 1rem;
+  line-height: 1;
+  transition: color var(--transition);
 }
 
-.filter-tab:hover {
-  border-color: var(--color-gold);
+.catalog-search-clear:hover {
   color: var(--color-cream);
-}
-
-.filter-tab.active {
-  background: var(--color-gold);
-  color: var(--color-bg);
-  border-color: var(--color-gold);
-  font-weight: 600;
-}
-
-.tab-count {
-  font-size: 0.7rem;
-  opacity: 0.8;
 }
 
 .catalog-search-wrap {
   position: relative;
-  min-width: 260px;
+  min-width: 280px;
 }
 
 .search-icon {
@@ -2644,7 +2642,7 @@ ul {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 4px;
-  padding: 10px 16px 10px 40px;
+  padding: 10px 36px 10px 40px;
   color: var(--color-cream);
   font-family: var(--font-sans);
   font-size: 0.82rem;
@@ -2656,12 +2654,117 @@ ul {
   border-color: var(--color-gold);
 }
 
+.catalog-search-reset {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: color var(--transition);
+}
+
+.catalog-search-reset:hover {
+  color: var(--color-cream);
+}
+
 /* Catalog Products Grid */
 .catalog-products-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px;
-  margin-bottom: 80px;
+  margin-bottom: 48px;
+}
+
+/* Catalog Pagination */
+.catalog-pagination {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 80px;
+}
+
+.pagination-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pagination-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: var(--transition);
+}
+
+a.pagination-link:hover {
+  border-color: var(--color-gold);
+  color: var(--color-cream);
+}
+
+.pagination-link.active {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+.pagination-link.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 40px;
+  color: var(--color-text-faint);
+  font-size: 0.85rem;
+}
+
+/* Catalog Empty State */
+.catalog-empty-state {
+  text-align: center;
+  padding: 72px 24px;
+  margin-bottom: 64px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.catalog-empty-state h3 {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--color-cream);
+  margin-bottom: 10px;
+}
+
+.catalog-empty-state p {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  max-width: 460px;
+  margin: 0 auto 24px;
+  line-height: 1.6;
 }
 
 .catalog-card {

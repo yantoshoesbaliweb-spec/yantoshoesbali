@@ -17,26 +17,11 @@
       <span class="nav-text">Dashboard</span>
     </a>
     
-    <!-- Catalog Menu & Submenu -->
-    <div class="sidebar-menu-group">
-      <a class="nav-link {{ request()->routeIs('admin.products*') || request()->routeIs('admin.categories*') ? 'active' : '' }}" data-bs-toggle="collapse" href="#catalogSubmenu" role="button" aria-expanded="{{ request()->routeIs('admin.products*') || request()->routeIs('admin.categories*') ? 'true' : 'false' }}" aria-controls="catalogSubmenu">
-        <span class="nav-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-        <span class="nav-text">Catalog</span>
-        <i class="bi bi-chevron-down ms-auto submenu-arrow" style="font-size: 0.72rem; transition: transform 0.2s;"></i>
-      </a>
-      <div class="collapse {{ request()->routeIs('admin.products*') || request()->routeIs('admin.categories*') ? 'show' : '' }}" id="catalogSubmenu">
-        <div class="sidebar-submenu ps-3 pe-1 py-1 d-flex flex-column gap-1">
-          <a class="nav-link sub-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}" href="{{ route('admin.categories') }}" style="font-size: 0.82rem; min-height: 38px;">
-            <span class="nav-icon" style="width: 24px; height: 24px; font-size: 0.7rem;"><i class="bi bi-tags"></i></span>
-            <span class="nav-text">Categories</span>
-          </a>
-          <a class="nav-link sub-link {{ request()->routeIs('admin.products*') ? 'active' : '' }}" href="{{ route('admin.products') }}" style="font-size: 0.82rem; min-height: 38px;">
-            <span class="nav-icon" style="width: 24px; height: 24px; font-size: 0.7rem;"><i class="bi bi-grid"></i></span>
-            <span class="nav-text">Products</span>
-          </a>
-        </div>
-      </div>
-    </div>
+    <!-- Products Nav Link -->
+    <a class="nav-link {{ request()->routeIs('admin.products*') ? 'active' : '' }}" href="{{ route('admin.products') }}">
+      <span class="nav-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+      <span class="nav-text">Products</span>
+    </a>
 
     @if(!Auth::user()->isStaff())
     <!-- Guides Menu & Submenu -->
